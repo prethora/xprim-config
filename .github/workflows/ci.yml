@@ -5,6 +5,7 @@ on:
     branches: [main, master]
   pull_request:
     branches: [main, master]
+  workflow_dispatch:  # Allow manual triggering
 
 jobs:
   test:
@@ -32,7 +33,7 @@ jobs:
         run: go vet ./...
 
       - name: Run tests
-        run: go test -v -race -coverprofile=coverage.out ./...
+        run: go test -v -race -coverprofile coverage.out ./...
 
       - name: Build CLI
         run: go build -o xprim-config${{ matrix.os == 'windows-latest' && '.exe' || '' }} ./cmd/xprim-config
