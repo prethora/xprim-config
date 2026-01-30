@@ -35,6 +35,9 @@ jobs:
       - name: Run tests
         run: go test -v -race -coverprofile coverage.out ./...
 
+      - name: Run integration tests
+        run: go test -v -tags=integration ./cmd/xprim-config
+
       - name: Build CLI
         run: go build -o xprim-config${{ matrix.os == 'windows-latest' && '.exe' || '' }} ./cmd/xprim-config
 

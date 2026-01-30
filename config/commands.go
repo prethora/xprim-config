@@ -135,15 +135,12 @@ func buildGetCommand(mgr Manager, keyDefs map[string]KeyDef, cc *commandConfig) 
 			value, err := mgr.Get(key)
 			if err != nil {
 				if errors.Is(err, ErrKeyNotFound) {
-					fmt.Fprintf(cmd.ErrOrStderr(), "Error: unknown configuration key %q\n", key)
-					os.Exit(ExitKeyNotFound)
+					return NewExitError(ExitKeyNotFound, "unknown configuration key %q", key)
 				}
 				if errors.Is(err, ErrKeyNotSet) {
-					fmt.Fprintf(cmd.ErrOrStderr(), "Error: %q is not set\n", key)
-					os.Exit(ExitKeyNotSet)
+					return NewExitError(ExitKeyNotSet, "%q is not set", key)
 				}
-				fmt.Fprintf(cmd.ErrOrStderr(), "Error: %v\n", err)
-				os.Exit(ExitStorageError)
+				return NewExitError(ExitStorageError, "%v", err)
 			}
 
 			// Mask sensitive values unless --show-sensitive
@@ -175,8 +172,7 @@ func buildSetCommand(mgr Manager, keyDefs map[string]KeyDef, cc *commandConfig) 
 			// Check if key exists and is internal
 			def, ok := keyDefs[key]
 			if !ok {
-				fmt.Fprintf(cmd.ErrOrStderr(), "Error: unknown configuration key %q\n", key)
-				os.Exit(ExitKeyNotFound)
+				return NewExitError(ExitKeyNotFound, "unknown configuration key %q", key)
 			}
 
 			// Internal key confirmation
@@ -191,14 +187,12 @@ func buildSetCommand(mgr Manager, keyDefs map[string]KeyDef, cc *commandConfig) 
 				reader := bufio.NewReader(cmd.InOrStdin())
 				response, err := reader.ReadString('\n')
 				if err != nil && err != io.EOF {
-					fmt.Fprintf(cmd.ErrOrStderr(), "Error reading input: %v\n", err)
-					os.Exit(ExitGeneralError)
+					return NewExitError(ExitGeneralError, "reading input: %v", err)
 				}
 				response = strings.TrimSpace(response)
 
 				if response != "y" && response != "Y" {
-					fmt.Fprintln(cmd.OutOrStdout(), "Cancelled.")
-					os.Exit(ExitUserCancelled)
+					return NewExitError(ExitUserCancelled, "cancelled")
 				}
 			}
 
@@ -206,15 +200,12 @@ func buildSetCommand(mgr Manager, keyDefs map[string]KeyDef, cc *commandConfig) 
 			err := mgr.Set(key, value)
 			if err != nil {
 				if errors.Is(err, ErrKeyNotFound) {
-					fmt.Fprintf(cmd.ErrOrStderr(), "Error: unknown configuration key %q\n", key)
-					os.Exit(ExitKeyNotFound)
+					return NewExitError(ExitKeyNotFound, "unknown configuration key %q", key)
 				}
 				if errors.Is(err, ErrValidationFailed) {
-					fmt.Fprintf(cmd.ErrOrStderr(), "Error: %v\n", err)
-					os.Exit(ExitValidationFailed)
+					return NewExitError(ExitValidationFailed, "%v", err)
 				}
-				fmt.Fprintf(cmd.ErrOrStderr(), "Error: %v\n", err)
-				os.Exit(ExitStorageError)
+				return NewExitError(ExitStorageError, "%v", err)
 			}
 
 			return nil
@@ -235,22 +226,19 @@ func buildDeleteCommand(mgr Manager, keyDefs map[string]KeyDef, cc *commandConfi
 
 			// Check if key exists in schema
 			if _, ok := keyDefs[key]; !ok {
-				fmt.Fprintf(cmd.ErrOrStderr(), "Error: unknown configuration key %q\n", key)
-				os.Exit(ExitKeyNotFound)
+				return NewExitError(ExitKeyNotFound, "unknown configuration key %q", key)
 			}
 
 			err := mgr.Delete(key)
 			if err != nil {
 				if errors.Is(err, ErrKeyNotFound) {
-					fmt.Fprintf(cmd.ErrOrStderr(), "Error: unknown configuration key %q\n", key)
-					os.Exit(ExitKeyNotFound)
+					return NewExitError(ExitKeyNotFound, "unknown configuration key %q", key)
 				}
 				if errors.Is(err, ErrKeyNotSet) {
 					// Idempotent: not an error if key wasn't set
 					return nil
 				}
-				fmt.Fprintf(cmd.ErrOrStderr(), "Error: %v\n", err)
-				os.Exit(ExitStorageError)
+				return NewExitError(ExitStorageError, "%v", err)
 			}
 
 			return nil
@@ -275,8 +263,7 @@ func buildListCommand(mgr Manager, keyDefs map[string]KeyDef, keys []KeyDef, cc 
 		RunE: func(cmd *cobra.Command, args []string) error {
 			entries, err := gatherListEntries(mgr, keyDefs, keys, showAll)
 			if err != nil {
-				fmt.Fprintf(cmd.ErrOrStderr(), "Error: %v\n", err)
-				os.Exit(ExitStorageError)
+				return NewExitError(ExitStorageError, "%v", err)
 			}
 
 			if jsonOutput {
@@ -494,8 +481,7 @@ func NewConfigureCommand(cfg ConfigureConfig, opts ...CommandOption) (*cobra.Com
 			w := wizard.NewWizard(mgr, prompts, cfg.Description, wizardOpts...)
 
 			if err := w.Run(); err != nil {
-				fmt.Fprintf(cmd.ErrOrStderr(), "Error: %v\n", err)
-				os.Exit(ExitGeneralError)
+				return NewExitError(ExitGeneralError, "%v", err)
 			}
 
 			return nil

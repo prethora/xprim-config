@@ -238,10 +238,135 @@ func TestSetCommand_InternalKeyConfirmYes(t *testing.T) {
 	}
 }
 
-// Note: TestSetCommand_ValidationFailed cannot be unit tested because
-// the command calls os.Exit() which terminates the test process.
-// Exit code behavior should be tested via integration tests using the
-// actual binary (cmd/xprim-config).
+func TestGetCommand_UnknownKey(t *testing.T) {
+	tempDir := t.TempDir()
+	cfg := Config{
+		AppName:   "testapp",
+		ConfigDir: tempDir,
+		Keys:      []KeyDef{{Name: "mykey", Default: "myvalue"}},
+	}
+
+	cmd, _ := NewCommand(cfg)
+	cmd.SetArgs([]string{"get", "unknown_key"})
+
+	err := cmd.Execute()
+	exitErr, ok := IsExitError(err)
+	if !ok {
+		t.Fatalf("expected ExitError, got %v", err)
+	}
+	if exitErr.Code != ExitKeyNotFound {
+		t.Errorf("exit code = %d, want %d (ExitKeyNotFound)", exitErr.Code, ExitKeyNotFound)
+	}
+	if !strings.Contains(exitErr.Message, "unknown_key") {
+		t.Errorf("message should contain key name: %q", exitErr.Message)
+	}
+}
+
+func TestGetCommand_KeyNotSet(t *testing.T) {
+	tempDir := t.TempDir()
+	cfg := Config{
+		AppName:   "testapp",
+		ConfigDir: tempDir,
+		Keys:      []KeyDef{{Name: "nodefault"}}, // No default, no env var
+	}
+
+	cmd, _ := NewCommand(cfg)
+	cmd.SetArgs([]string{"get", "nodefault"})
+
+	err := cmd.Execute()
+	exitErr, ok := IsExitError(err)
+	if !ok {
+		t.Fatalf("expected ExitError, got %v", err)
+	}
+	if exitErr.Code != ExitKeyNotSet {
+		t.Errorf("exit code = %d, want %d (ExitKeyNotSet)", exitErr.Code, ExitKeyNotSet)
+	}
+}
+
+func TestSetCommand_UnknownKey(t *testing.T) {
+	tempDir := t.TempDir()
+	cfg := Config{
+		AppName:   "testapp",
+		ConfigDir: tempDir,
+		Keys:      []KeyDef{{Name: "mykey"}},
+	}
+
+	cmd, _ := NewCommand(cfg)
+	cmd.SetArgs([]string{"set", "unknown_key", "value"})
+
+	err := cmd.Execute()
+	exitErr, ok := IsExitError(err)
+	if !ok {
+		t.Fatalf("expected ExitError, got %v", err)
+	}
+	if exitErr.Code != ExitKeyNotFound {
+		t.Errorf("exit code = %d, want %d (ExitKeyNotFound)", exitErr.Code, ExitKeyNotFound)
+	}
+}
+
+func TestSetCommand_ValidationFailed(t *testing.T) {
+	tempDir := t.TempDir()
+	cfg := Config{
+		AppName:   "testapp",
+		ConfigDir: filepath.Join(tempDir, "config"),
+		Keys:      []KeyDef{{Name: "key", Pattern: `^[a-z]+$`}},
+	}
+
+	cmd, _ := NewCommand(cfg)
+	cmd.SetArgs([]string{"set", "key", "INVALID123"})
+
+	err := cmd.Execute()
+	exitErr, ok := IsExitError(err)
+	if !ok {
+		t.Fatalf("expected ExitError, got %v", err)
+	}
+	if exitErr.Code != ExitValidationFailed {
+		t.Errorf("exit code = %d, want %d (ExitValidationFailed)", exitErr.Code, ExitValidationFailed)
+	}
+}
+
+func TestSetCommand_InternalKeyCancelled(t *testing.T) {
+	tempDir := t.TempDir()
+	cfg := Config{
+		AppName:   "testapp",
+		ConfigDir: tempDir,
+		Keys:      []KeyDef{{Name: "internal_key", Internal: true}},
+	}
+
+	cmd, _ := NewCommand(cfg)
+	cmd.SetIn(strings.NewReader("n\n")) // Cancel the confirmation
+	cmd.SetArgs([]string{"set", "internal_key", "value"})
+
+	err := cmd.Execute()
+	exitErr, ok := IsExitError(err)
+	if !ok {
+		t.Fatalf("expected ExitError, got %v", err)
+	}
+	if exitErr.Code != ExitUserCancelled {
+		t.Errorf("exit code = %d, want %d (ExitUserCancelled)", exitErr.Code, ExitUserCancelled)
+	}
+}
+
+func TestDeleteCommand_UnknownKey(t *testing.T) {
+	tempDir := t.TempDir()
+	cfg := Config{
+		AppName:   "testapp",
+		ConfigDir: tempDir,
+		Keys:      []KeyDef{{Name: "mykey"}},
+	}
+
+	cmd, _ := NewCommand(cfg)
+	cmd.SetArgs([]string{"delete", "unknown_key"})
+
+	err := cmd.Execute()
+	exitErr, ok := IsExitError(err)
+	if !ok {
+		t.Fatalf("expected ExitError, got %v", err)
+	}
+	if exitErr.Code != ExitKeyNotFound {
+		t.Errorf("exit code = %d, want %d (ExitKeyNotFound)", exitErr.Code, ExitKeyNotFound)
+	}
+}
 
 func TestDeleteCommand_Success(t *testing.T) {
 	tempDir := t.TempDir()

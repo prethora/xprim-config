@@ -48,6 +48,10 @@ func validateMaxTokens(value string) error {
 
 func main() {
 	if err := run(); err != nil {
+		if exitErr, ok := config.IsExitError(err); ok {
+			fmt.Fprintf(os.Stderr, "Error: %s\n", exitErr.Message)
+			os.Exit(exitErr.Code)
+		}
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}

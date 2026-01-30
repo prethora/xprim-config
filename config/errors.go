@@ -1,6 +1,9 @@
 package config
 
-import "errors"
+import (
+	"errors"
+	"fmt"
+)
 
 // Sentinel errors for configuration operations.
 // Use errors.Is() to check for specific error conditions.
@@ -41,3 +44,33 @@ var (
 	// key names are empty, or duplicate key names are found.
 	ErrInvalidConfig = errors.New("config: invalid configuration")
 )
+
+// ExitError represents an error that should result in a specific exit code.
+// Commands return ExitError instead of calling os.Exit directly, allowing
+// the error paths to be unit tested. The main function handles the actual exit.
+type ExitError struct {
+	Code    int
+	Message string
+}
+
+// Error implements the error interface.
+func (e *ExitError) Error() string {
+	return e.Message
+}
+
+// NewExitError creates an ExitError with the given code and formatted message.
+func NewExitError(code int, format string, args ...interface{}) *ExitError {
+	return &ExitError{
+		Code:    code,
+		Message: fmt.Sprintf(format, args...),
+	}
+}
+
+// IsExitError checks if err is or wraps an ExitError and returns it.
+func IsExitError(err error) (*ExitError, bool) {
+	var exitErr *ExitError
+	if errors.As(err, &exitErr) {
+		return exitErr, true
+	}
+	return nil, false
+}
