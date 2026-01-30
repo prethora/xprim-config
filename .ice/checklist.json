@@ -1,0 +1,114 @@
+{
+  "items": [
+    {
+      "id": "setup_module",
+      "name": "Initialize Go module, create directory structure, go.mod with Cobra dependency",
+      "completed": true,
+      "subItems": [
+        {"id": "setup_module_directories", "name": "Create directory structure", "completed": true, "checkpoint": false},
+        {"id": "setup_module_gomod", "name": "Initialize go.mod", "completed": true, "checkpoint": false},
+        {"id": "setup_module_deps", "name": "Add Cobra dependency", "completed": true, "checkpoint": false},
+        {"id": "setup_module_placeholder", "name": "Create placeholder doc.go", "completed": true, "checkpoint": true}
+      ]
+    },
+    {
+      "id": "pkg_shared_types",
+      "name": "Implement shared types: errors.go, config.go, constants.go",
+      "completed": true,
+      "subItems": [
+        {"id": "pkg_shared_types_errors", "name": "Create errors.go", "completed": true, "checkpoint": false},
+        {"id": "pkg_shared_types_config", "name": "Create config.go", "completed": true, "checkpoint": false},
+        {"id": "pkg_shared_types_constants", "name": "Create constants.go", "completed": true, "checkpoint": false},
+        {"id": "pkg_shared_types_tests", "name": "Create types_test.go", "completed": true, "checkpoint": true}
+      ]
+    },
+    {
+      "id": "pkg_internal_storage",
+      "name": "Implement internal/storage package",
+      "completed": true,
+      "subItems": [
+        {"id": "pkg_internal_storage_interface", "name": "Storage interface", "completed": true, "checkpoint": false},
+        {"id": "pkg_internal_storage_paths", "name": "ResolveConfigDir", "completed": true, "checkpoint": false},
+        {"id": "pkg_internal_storage_lock_unix", "name": "Unix locking", "completed": true, "checkpoint": false},
+        {"id": "pkg_internal_storage_lock_windows", "name": "Windows locking", "completed": true, "checkpoint": false},
+        {"id": "pkg_internal_storage_impl", "name": "Read/Write impl", "completed": true, "checkpoint": false},
+        {"id": "pkg_internal_storage_mock", "name": "MockStorage", "completed": true, "checkpoint": false},
+        {"id": "pkg_internal_storage_tests", "name": "Tests", "completed": true, "checkpoint": true}
+      ]
+    },
+    {
+      "id": "pkg_manager",
+      "name": "Implement Manager interface and implementation",
+      "completed": true,
+      "subItems": [
+        {"id": "pkg_manager_interface", "name": "Manager interface", "completed": true, "checkpoint": false},
+        {"id": "pkg_manager_internal_types", "name": "Internal types", "completed": true, "checkpoint": false},
+        {"id": "pkg_manager_constructor", "name": "NewManager", "completed": true, "checkpoint": false},
+        {"id": "pkg_manager_get_isset", "name": "Get, IsSet", "completed": true, "checkpoint": false},
+        {"id": "pkg_manager_set_delete", "name": "Set, Delete", "completed": true, "checkpoint": false},
+        {"id": "pkg_manager_validation", "name": "validateValue", "completed": true, "checkpoint": false},
+        {"id": "pkg_manager_tests", "name": "Tests", "completed": true, "checkpoint": true}
+      ]
+    },
+    {
+      "id": "pkg_commands_config",
+      "name": "Implement config Cobra command with get/set/delete/list subcommands",
+      "completed": true,
+      "subItems": [
+        {"id": "pkg_commands_config_types", "name": "CommandOption, commandIO, valueSource, listEntry types", "completed": true, "checkpoint": false},
+        {"id": "pkg_commands_config_masking", "name": "maskValue function for sensitive values", "completed": true, "checkpoint": false},
+        {"id": "pkg_commands_config_get", "name": "buildGetCommand with --show-sensitive flag", "completed": true, "checkpoint": false},
+        {"id": "pkg_commands_config_set", "name": "buildSetCommand with Internal key confirmation", "completed": true, "checkpoint": false},
+        {"id": "pkg_commands_config_delete", "name": "buildDeleteCommand (idempotent)", "completed": true, "checkpoint": false},
+        {"id": "pkg_commands_config_list", "name": "buildListCommand with -a, --json, --show-sensitive", "completed": true, "checkpoint": false},
+        {"id": "pkg_commands_config_newcommand", "name": "NewCommand creating parent with subcommands", "completed": true, "checkpoint": false},
+        {"id": "pkg_commands_config_tests", "name": "Tests for commands", "completed": true, "checkpoint": true}
+      ]
+    },
+    {
+      "id": "pkg_internal_wizard",
+      "name": "Implement internal/wizard package",
+      "completed": true,
+      "subItems": [
+        {"id": "pkg_internal_wizard_types", "name": "Wizard struct, PromptInfo, WizardOption types", "completed": true, "checkpoint": false},
+        {"id": "pkg_internal_wizard_default_display", "name": "computeDefaultDisplay (explicit→env→default→suggested→empty)", "completed": true, "checkpoint": false},
+        {"id": "pkg_internal_wizard_prompt", "name": "promptForValue with env var note and bracket display", "completed": true, "checkpoint": false},
+        {"id": "pkg_internal_wizard_validation", "name": "validateAndSave with re-prompt on failure", "completed": true, "checkpoint": false},
+        {"id": "pkg_internal_wizard_run", "name": "Run method executing full wizard flow", "completed": true, "checkpoint": false},
+        {"id": "pkg_internal_wizard_tests", "name": "Tests with mocked I/O", "completed": true, "checkpoint": true}
+      ]
+    },
+    {
+      "id": "pkg_commands_configure",
+      "name": "Implement configure Cobra command",
+      "completed": true,
+      "subItems": [
+        {"id": "pkg_commands_configure_validate", "name": "Validate ConfigureConfig (keys exist, no internal keys)", "completed": true, "checkpoint": false},
+        {"id": "pkg_commands_configure_build_prompts", "name": "Build PromptInfo slice from Config and ConfigureConfig.Keys", "completed": true, "checkpoint": false},
+        {"id": "pkg_commands_configure_newcommand", "name": "NewConfigureCommand using wizard.Wizard", "completed": true, "checkpoint": false},
+        {"id": "pkg_commands_configure_tests", "name": "Tests for configure command", "completed": true, "checkpoint": true}
+      ]
+    },
+    {
+      "id": "cli_test_harness",
+      "name": "Implement cmd/xprim-config test CLI",
+      "completed": true,
+      "subItems": [
+        {"id": "cli_test_harness_main", "name": "main.go with root command, config, and configure subcommands", "completed": true, "checkpoint": false},
+        {"id": "cli_test_harness_keydefs", "name": "Define test keys (api_key, model, max_tokens, internal_key)", "completed": true, "checkpoint": false},
+        {"id": "cli_test_harness_build", "name": "Verify go build produces working binary", "completed": true, "checkpoint": true}
+      ]
+    },
+    {
+      "id": "finalize",
+      "name": "Final integration tests, documentation review, cleanup",
+      "completed": true,
+      "subItems": [
+        {"id": "finalize_doc_comments", "name": "Verify doc comments on all exported symbols", "completed": true, "checkpoint": false},
+        {"id": "finalize_go_vet", "name": "Run go vet and fix any issues", "completed": true, "checkpoint": false},
+        {"id": "finalize_test_coverage", "name": "Run go test -cover and review coverage", "completed": true, "checkpoint": false},
+        {"id": "finalize_final_build", "name": "Final go build ./... && go test ./...", "completed": true, "checkpoint": true}
+      ]
+    }
+  ]
+}

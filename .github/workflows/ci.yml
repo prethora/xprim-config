@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        go-version: ['1.24']
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go-version }}
+
+      - name: Download dependencies
+        run: go mod download
+
+      - name: Run go vet
+        run: go vet ./...
+
+      - name: Run tests
+        run: go test -v -race -coverprofile=coverage.out ./...
+
+      - name: Build CLI
+        run: go build -o xprim-config${{ matrix.os == 'windows-latest' && '.exe' || '' }} ./cmd/xprim-config
+
+      - name: Integration test - help
+        run: ./xprim-config${{ matrix.os == 'windows-latest' && '.exe' || '' }} --help
+
+      - name: Integration test - config list
+        run: ./xprim-config${{ matrix.os == 'windows-latest' && '.exe' || '' }} config list --all
+
+      - name: Upload coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ matrix.os }}
+          path: coverage.out
+
+  # Cross-compilation check (build for all platforms from Linux)
+  cross-compile:
+    name: Cross-compile check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+
+      - name: Build for Linux amd64
+        run: GOOS=linux GOARCH=amd64 go build -o xprim-config-linux-amd64 ./cmd/xprim-config
+
+      - name: Build for Linux arm64
+        run: GOOS=linux GOARCH=arm64 go build -o xprim-config-linux-arm64 ./cmd/xprim-config
+
+      - name: Build for macOS amd64
+        run: GOOS=darwin GOARCH=amd64 go build -o xprim-config-darwin-amd64 ./cmd/xprim-config
+
+      - name: Build for macOS arm64
+        run: GOOS=darwin GOARCH=arm64 go build -o xprim-config-darwin-arm64 ./cmd/xprim-config
+
+      - name: Build for Windows amd64
+        run: GOOS=windows GOARCH=amd64 go build -o xprim-config-windows-amd64.exe ./cmd/xprim-config
